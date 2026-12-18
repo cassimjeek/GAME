@@ -7202,7 +7202,7 @@ var Learn = (function (D) {
 
   /* words that mean the same thing in English (olá/olá, however = contudo/porém, concrete = concreto/betão ...): never offer one as the wrong answer to the other */
   var SYN = null;
-  function synKey(t) { return D.norm(String(t).toLowerCase().replace(/\(.*?\)/g, '').replace(/^(the|a|an|to|o|a|os|as|um|uma)\s+/, '').trim()); }
+  function synKey(t) { return D.norm(String(t).toLowerCase().replace(/^(the|a|an|to|o|a|os|as|um|uma)\s+/, '').trim()); }
   function synIndex() {
     if (SYN) return SYN; SYN = { pt: {}, en: {} };
     D.items.forEach(function (x) { if (x.pos === 'sent' || x.pos === 'pattern') return; var a = synKey(x.pt), b = synKey(x.en); (SYN.pt[a] = SYN.pt[a] || {})[b] = 1; (SYN.en[b] = SYN.en[b] || {})[a] = 1; });
@@ -7354,7 +7354,7 @@ var Learn = (function (D) {
     /* final safety: exactly one correct answer, unique texts */
     var nCorrect = ch.options.filter(function (o) { return o.correct; }).length;
     var texts = {}, dup = false; ch.options.forEach(function (o) { var k = D.norm(o.text); if (texts[k]) dup = true; texts[k] = 1; });
-    if (!dup && synClash(ch)) dup = true;   /* a wrong option that is also a right translation (two words for one English word) would be unfair */
+    if (!dup && (ctx._depth || 0) < 6 && ['recall', 'meaning', 'listen', 'picture', 'phrase', 'define'].indexOf(ch.kind) >= 0 && synClash(ch)) dup = true;   /* a wrong option that is also a right translation (two words for one English word) would be unfair */
     if (nCorrect !== 1 || dup) return nextChallenge(p, Object.assign({}, ctx, { _depth: (ctx._depth || 0) + 1 }));
     /* once o / a are known, nouns keep their little word: "o leite", "the milk" */
     if ((ch.kind === 'recall' || ch.kind === 'meaning' || ch.kind === 'listen') && hasLesson(p, 'les_art') && rng() < (p.ability < 1.2 ? 0.5 : 0.85)) {
@@ -9214,7 +9214,7 @@ function hud(){
   $('streak').textContent=G.streak>1?'streak ×'+Learn.multiplier(G.streak):'';
   hearts.forEach((h,i)=>{const fill=clamp((G.hp-i*33.4)/33.4,0,1);h.classList.toggle('lost',fill<=0.02);h.classList.toggle('half',fill>0.02&&fill<0.62);});
   $('beastBar').style.width=(prox*100).toFixed(0)+'%';
-  const sm=Learn.summary(profile),lt=lvlText(sm);$('lvl').innerHTML='Est. '+lt.html;$('lvlFill').style.width=lt.pct.toFixed(3)+'%';if(G.cntClock!==profile.clock){G.cntClock=profile.clock;G.cnt=Learn.counts(profile);}$('lvl2').innerHTML='<b>'+G.cnt.met+'</b> words met · <b>'+G.cnt.solid+'</b> solid · build 81';
+  const sm=Learn.summary(profile),lt=lvlText(sm);$('lvl').innerHTML='Est. '+lt.html;$('lvlFill').style.width=lt.pct.toFixed(3)+'%';if(G.cntClock!==profile.clock){G.cntClock=profile.clock;G.cnt=Learn.counts(profile);}$('lvl2').innerHTML='<b>'+G.cnt.met+'</b> words met · <b>'+G.cnt.solid+'</b> solid · build 82';
 }
 const popEl=$('popup');
 function popup(main,cls,sub){popEl.querySelector('b').textContent=main;popEl.querySelector('span').textContent=sub||'';popEl.className='popup '+cls+(P.state==='slide'?' onslide':'');void popEl.offsetWidth;popEl.classList.add('show');}
