@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -91,8 +92,33 @@ public class MainActivity extends Activity {
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
-    /** Lets the game's Backup screen save a file straight to the Downloads folder. */
+    /** Lets the game's Backup screen save a file straight to the Downloads folder, and set the daily reminder. */
     public class Bridge {
+        @JavascriptInterface
+        public String setReminder(final int hour, final int minute) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (Build.VERSION.SDK_INT >= 33
+                            && MainActivity.this.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        MainActivity.this.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9);
+                    }
+                }
+            });
+            Reminder.schedule(MainActivity.this, hour, minute);
+            return "ok";
+        }
+
+        @JavascriptInterface
+        public String cancelReminder() {
+            Reminder.cancel(MainActivity.this);
+            return "ok";
+        }
+
+        @JavascriptInterface
+        public String reminder() {
+            return Reminder.status(MainActivity.this);
+        }
+
         @JavascriptInterface
         public String saveFile(String name, String text) {
             try {
